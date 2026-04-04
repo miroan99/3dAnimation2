@@ -1,23 +1,25 @@
 from app.render.cube import Cube
-from app.render.axes import Axes
+from app.render.axes import WorldAxes, RotationAxes
 from app.render.grid import Grid
 
 
 class Scene:
     def __init__(self):
-        self.objects = []
-        self.axes = Axes()
+        self.cube = Cube()
+        self.world_axes = WorldAxes()
+        self.rotation_axes = RotationAxes()
         self.grid = Grid()
 
-        cube = Cube()
-        self.objects.append(cube)
+    def draw(self, renderer,
+             angle_x: float, angle_y: float, angle_z: float,
+             rotation_mode: int,
+             show_grid: bool, show_world_axes: bool, show_rotation_axes: bool):
+        self.cube.rotation[:] = [angle_x, angle_y, angle_z]
 
-    def update(self, delta: float):
-        for obj in self.objects:
-            obj.update(delta)
-
-    def draw(self, renderer):
-        self.grid.draw(renderer)
-        self.axes.draw(renderer)
-        for obj in self.objects:
-            obj.draw(renderer)
+        if show_grid:
+            self.grid.draw(renderer)
+        if show_world_axes:
+            self.world_axes.draw(renderer)
+        if show_rotation_axes and rotation_mode > 0:
+            self.rotation_axes.draw(renderer, rotation_mode, self.cube.model_matrix)
+        self.cube.draw(renderer)
